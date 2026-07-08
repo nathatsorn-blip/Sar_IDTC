@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard ตัวบ่งชี้คุณภาพ IDTC ปีการศึกษา 2568</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root{
+    --bg-page:#f6f5fb;
+    --bg-card:#ffffff;
+    --ink-900:#12101c;
+    --ink-600:#5c5a72;
+    --ink-400:#9694a8;
+    --line:#e8e6f1;
+    --brand-1:#4f46e5;
+    --brand-2:#9333ea;
+    --brand-3:#db2777;
+    --brand-soft:#f0edfd;
+    --good:#0d9457;
+    --good-bg:#e6f7ee;
+    --bad:#dc2b3e;
+    --bad-bg:#fdecef;
+    --amber:#c2760a;
+    --amber-bg:#fdf1de;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:10px;
+    --shadow-card:0 1px 2px rgba(18,16,28,.04), 0 12px 32px -14px rgba(18,16,28,.12);
+    --shadow-card-hover:0 1px 2px rgba(18,16,28,.05), 0 18px 44px -16px rgba(18,16,28,.18);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Sarabun','Kanit',sans-serif;
+    background:
+      radial-gradient(1100px 520px at 6% -8%, rgba(79,70,229,.10), transparent 60%),
+      radial-gradient(900px 520px at 100% 0%, rgba(219,39,119,.08), transparent 55%),
+      var(--bg-page);
+    color:var(--ink-900);
+    min-height:100vh;
+  }
+  .wrap{max-width:1260px; margin:0 auto; padding:32px 28px 64px;}
+
+  /* header */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:20px;
+    margin-bottom:26px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:14px;}
+  .brand-mark{
+    width:48px; height:48px; border-radius:14px;
+    background:linear-gradient(135deg, var(--brand-1), var(--brand-2) 60%, var(--brand-3));
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 22px -6px rgba(147,51,234,.45);
+    flex-shrink:0;
+  }
+  .brand-mark svg{width:26px; height:26px;}
+  .brand h1{font-family:'Kanit',sans-serif; font-size:21px; font-weight:600; margin:0; letter-spacing:.2px;}
+  .brand p{margin:2px 0 0; font-size:13px; color:var(--ink-600);}
+  .updated{
+    font-size:12.5px; color:var(--ink-400); background:var(--bg-card);
+    border:1px solid var(--line); border-radius:999px; padding:8px 16px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .updated .dot{width:7px; height:7px; border-radius:50%; background:var(--good);}
+
+  /* hero score band */
+  .hero{
+    background:linear-gradient(120deg, #241869 0%, #7220a8 55%, #b8146e 120%);
+    border-radius:24px; padding:30px 32px; color:#fff; position:relative; overflow:hidden;
+    box-shadow:0 22px 48px -18px rgba(114,32,168,.5);
+    margin-bottom:24px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap;
+  }
+  .hero::before{
+    content:""; position:absolute; right:-60px; top:-80px; width:260px; height:260px;
+    background:rgba(255,255,255,.08); border-radius:50%;
+  }
+  .hero::after{
+    content:""; position:absolute; left:30%; bottom:-120px; width:220px; height:220px;
+    background:rgba(255,255,255,.06); border-radius:50%;
+  }
+  .hero-left{position:relative; z-index:1;}
+  .hero-left .eyebrow{font-size:12.5px; opacity:.8; margin:0 0 6px; letter-spacing:.3px;}
+  .hero-left h2{font-family:'Kanit',sans-serif; font-size:26px; font-weight:600; margin:0 0 6px; max-width:520px; line-height:1.35;}
+  .hero-left .sub{font-size:13.5px; opacity:.85; margin:0;}
+  .hero-right{position:relative; z-index:1; display:flex; align-items:center; gap:22px;}
+  .score-ring{position:relative; width:132px; height:132px; flex-shrink:0;}
+  .score-ring canvas{position:absolute; inset:0;}
+  .score-ring .score-label{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .score-ring .score-label .num{font-family:'Kanit',sans-serif; font-size:30px; font-weight:600; line-height:1;}
+  .score-ring .score-label .den{font-size:11.5px; opacity:.8; margin-top:2px;}
+  .hero-stats{display:flex; flex-direction:column; gap:10px;}
+  .hero-stat{display:flex; align-items:center; gap:10px; font-size:13.5px;}
+  .hero-stat .chip{
+    width:30px; height:30px; border-radius:9px; background:rgba(255,255,255,.16);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .hero-stat .chip svg{width:16px; height:16px;}
+  .hero-stat b{font-weight:600; font-size:15px;}
+
+  /* KPI cards */
+  .kpi-grid{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; margin-bottom:24px;
+  }
+  .kpi-card{
+    background:var(--bg-card); border:1px solid var(--line); border-left:3px solid var(--accent, var(--brand-1));
+    border-radius:var(--radius-md);
+    padding:18px 20px; box-shadow:var(--shadow-card); transition:box-shadow .18s ease, transform .18s ease;
+  }
+  .kpi-card:hover{box-shadow:var(--shadow-card-hover); transform:translateY(-2px);}
+  .kpi-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .kpi-icon{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center;}
+  .kpi-icon svg{width:18px; height:18px;}
+  .kpi-icon.violet{background:var(--brand-soft); color:var(--brand-2);}
+  .kpi-icon.green{background:var(--good-bg); color:var(--good);}
+  .kpi-icon.red{background:var(--bad-bg); color:var(--bad);}
+  .kpi-icon.amber{background:var(--amber-bg); color:var(--amber);}
+  .kpi-trend{font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:999px;}
+  .kpi-trend.green{background:var(--good-bg); color:var(--good);}
+  .kpi-trend.red{background:var(--bad-bg); color:var(--bad);}
+  .kpi-value{font-family:'Kanit',sans-serif; font-size:30px; font-weight:600; margin:0; line-height:1;}
+  .kpi-label{font-size:13px; color:var(--ink-600); margin:6px 0 0;}
+
+  /* panels */
+  .panel-grid{display:grid; grid-template-columns:1.6fr 1fr; gap:16px; margin-bottom:24px;}
+  .panel{
+    background:var(--bg-card); border:1px solid var(--line); border-radius:var(--radius-lg);
+    padding:22px 24px; box-shadow:var(--shadow-card);
+  }
+  .panel-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; flex-wrap:wrap; gap:10px;}
+  .panel-head h3{font-family:'Kanit',sans-serif; font-size:16px; font-weight:600; margin:0;}
+  .panel-head p{font-size:12.5px; color:var(--ink-400); margin:2px 0 0;}
+  .legend-row{display:flex; gap:14px; font-size:12px; color:var(--ink-600); margin-bottom:6px;}
+  .legend-row span{display:flex; align-items:center; gap:6px;}
+  .legend-row i{width:10px; height:10px; border-radius:3px; display:inline-block;}
+
+  .comp-list{display:flex; flex-direction:column; gap:16px; margin-top:14px;}
+  .comp-item .comp-top{display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:6px;}
+  .comp-item .comp-top b{font-family:'Kanit',sans-serif; font-weight:600; font-size:15px;}
+  .comp-track{height:9px; border-radius:999px; background:#eeecf7; overflow:hidden;}
+  .comp-fill{height:100%; border-radius:999px; background:linear-gradient(90deg, var(--brand-1), var(--brand-3));}
+  .comp-note{font-size:12px; color:var(--ink-400); margin-top:6px;}
+
+  /* insights */
+  .insight-section{margin-bottom:24px;}
+  .insight-section-head{margin-bottom:14px;}
+  .insight-section-head h3{font-family:'Kanit',sans-serif; font-size:17px; font-weight:600; margin:0;}
+  .insight-section-head p{font-size:12.5px; color:var(--ink-400); margin:3px 0 0;}
+  .insight-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;}
+  .insight-card{
+    background:var(--bg-card); border:1px solid var(--line); border-radius:var(--radius-lg);
+    padding:20px 22px; box-shadow:var(--shadow-card); display:flex; flex-direction:column; gap:10px;
+  }
+  .insight-head{display:flex; align-items:center; gap:10px;}
+  .insight-icon{width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .insight-icon svg{width:19px; height:19px;}
+  .insight-icon.green{background:var(--good-bg); color:var(--good);}
+  .insight-icon.amber{background:var(--amber-bg); color:var(--amber);}
+  .insight-icon.red{background:var(--bad-bg); color:var(--bad);}
+  .insight-title{font-family:'Kanit',sans-serif; font-weight:600; font-size:15px; margin:0;}
+  .insight-tag{font-size:11.5px; color:var(--ink-400); margin:1px 0 0;}
+  .insight-body{font-size:13px; color:var(--ink-600); line-height:1.65; margin:0;}
+  .insight-list{margin:2px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px;}
+  .insight-list li{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-900);}
+  .insight-list .mini-badge{
+    font-family:'Kanit',sans-serif; font-weight:600; font-size:11px; color:#fff;
+    background:var(--ink-900); border-radius:6px; padding:2px 7px; flex-shrink:0;
+  }
+  .recommend-strip{
+    margin-top:6px; background:var(--bg-card); border:1px solid var(--line); border-radius:var(--radius-lg);
+    padding:18px 22px; box-shadow:var(--shadow-card);
+  }
+  .recommend-strip h4{font-family:'Kanit',sans-serif; font-size:14.5px; font-weight:600; margin:0 0 10px; display:flex; align-items:center; gap:8px;}
+  .recommend-strip h4 svg{width:17px; height:17px; color:var(--brand-2);}
+  .recommend-strip ol{margin:0; padding-left:20px; display:flex; flex-direction:column; gap:8px;}
+  .recommend-strip li{font-size:13px; color:var(--ink-600); line-height:1.6;}
+  .recommend-strip li b{color:var(--ink-900); font-weight:500;}
+
+  /* table */
+  .table-panel{
+    background:var(--bg-card); border:1px solid var(--line); border-radius:var(--radius-lg);
+    padding:22px 24px; box-shadow:var(--shadow-card);
+  }
+  .table-toolbar{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin-bottom:16px; flex-wrap:wrap;}
+  .search-box{
+    display:flex; align-items:center; gap:8px; background:#f5f4fa; border:1px solid var(--line);
+    border-radius:10px; padding:8px 12px; min-width:220px; height:38px;
+  }
+  .search-box svg{width:15px; height:15px; color:var(--ink-400); flex-shrink:0;}
+  .search-box input{border:none; outline:none; background:transparent; font-size:13.5px; font-family:inherit; width:100%; color:var(--ink-900);}
+  .filter-group{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;}
+  .filter-field{display:flex; flex-direction:column; gap:5px;}
+  .filter-field label{font-size:11px; color:var(--ink-400); font-weight:500; padding-left:2px;}
+  .filter-field select{
+    appearance:none; -webkit-appearance:none;
+    border:1px solid var(--line); background:#f5f4fa url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%2396%2094a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>') no-repeat right 10px center;
+    border-radius:10px; padding:8px 32px 8px 12px; font-size:13px; font-family:inherit; color:var(--ink-900);
+    height:38px; min-width:150px; cursor:pointer;
+  }
+  .filter-field select:focus{outline:none; border-color:var(--brand-2);}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  thead th{
+    text-align:left; font-weight:500; color:var(--ink-400); font-size:12px; text-transform:uppercase;
+    letter-spacing:.03em; padding:10px 12px; border-bottom:1px solid var(--line);
+  }
+  tbody td{padding:13px 12px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#faf9fd;}
+  .code-badge{
+    font-family:'Kanit',sans-serif; font-weight:600; font-size:12.5px; color:var(--brand-1);
+    background:var(--brand-soft); border-radius:8px; padding:4px 9px; display:inline-block;
+  }
+  .name-cell b{font-weight:500; display:block;}
+  .name-cell span{font-size:12px; color:var(--ink-400);}
+  .type-tag{font-size:12px; color:var(--ink-600);}
+  .score-cell{font-family:'Kanit',sans-serif; font-weight:600; font-size:15px;}
+  .status-badge{
+    display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600;
+    padding:5px 11px; border-radius:999px; white-space:nowrap;
+  }
+  .status-badge.excellent{background:var(--good-bg); color:var(--good);}
+  .status-badge.watch{background:var(--amber-bg); color:var(--amber);}
+  .status-badge.critical{background:var(--bad-bg); color:var(--bad);}
+  .status-badge svg{width:11px; height:11px;}
+  .note-cell{font-size:12px; color:var(--amber);}
+  .empty-row td{text-align:center; color:var(--ink-400); font-size:13px; padding:26px 12px;}
+
+  .footer{text-align:center; font-size:12px; color:var(--ink-400); margin-top:26px;}
+  .footer a{color:var(--brand-1); text-decoration:none;}
+
+  @media (max-width:980px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .panel-grid{grid-template-columns:1fr;}
+    .insight-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width:640px){
+    .kpi-grid{grid-template-columns:1fr;}
+    .hero{flex-direction:column; align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+      </div>
+      <div>
+        <h1>IDTC Quality Dashboard</h1>
+        <p>ศูนย์นวัตกรรมและเทคโนโลยีดิจิทัล — สรุปผลตัวบ่งชี้คุณภาพ ปีการศึกษา 2568</p>
+      </div>
+    </div>
+    <div class="updated"><span class="dot"></span> ข้อมูลล่าสุดจากรายงานประเมินตนเอง (SAR) ปีการศึกษา 2568</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-left">
+      <p class="eyebrow">ผลการประเมินตนเองโดยรวม</p>
+      <h2>10 ตัวบ่งชี้คุณภาพ บรรลุเป้าหมายแล้ว 9 รายการ</h2>
+      <p class="sub">คิดเป็นอัตราความสำเร็จร้อยละ 90 ของตัวบ่งชี้ทั้งหมดในองค์ประกอบที่ 1 และ 2</p>
+    </div>
+    <div class="hero-right">
+      <div class="score-ring">
+        <canvas id="scoreRing"></canvas>
+        <div class="score-label">
+          <span class="num">4.85</span>
+          <span class="den">จาก 5.00</span>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span>บรรลุเป้าหมาย <b>9</b> ตัวบ่งชี้</span>
+        </div>
+        <div class="hero-stat">
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+          <span>ไม่บรรลุเป้าหมาย <b>1</b> ตัวบ่งชี้</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--accent:var(--brand-2);">
+      <div class="kpi-top">
+        <span class="kpi-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+      </div>
+      <p class="kpi-value">10</p>
+      <p class="kpi-label">ตัวบ่งชี้ทั้งหมด</p>
+    </div>
+    <div class="kpi-card" style="--accent:var(--good);">
+      <div class="kpi-top">
+        <span class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <span class="kpi-trend green">90%</span>
+      </div>
+      <p class="kpi-value">9</p>
+      <p class="kpi-label">บรรลุเป้าหมาย</p>
+    </div>
+    <div class="kpi-card" style="--accent:var(--bad);">
+      <div class="kpi-top">
+        <span class="kpi-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+        <span class="kpi-trend red">10%</span>
+      </div>
+      <p class="kpi-value">1</p>
+      <p class="kpi-label">ไม่บรรลุเป้าหมาย</p>
+    </div>
+    <div class="kpi-card" style="--accent:var(--amber);">
+      <div class="kpi-top">
+        <span class="kpi-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span>
+      </div>
+      <p class="kpi-value">4.85<span style="font-size:15px; color:var(--ink-400); font-weight:400;"> / 5</span></p>
+      <p class="kpi-label">คะแนนคุณภาพเฉลี่ยรวม</p>
+    </div>
+  </div>
+
+  <div class="panel-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>คะแนนรายตัวบ่งชี้</h3>
+          <p>เปรียบเทียบคะแนนประเมินตนเองของแต่ละตัวบ่งชี้ จากคะแนนเต็ม 5</p>
+        </div>
+      </div>
+      <div class="legend-row">
+        <span><i style="background:#0d9457"></i>บรรลุเป้าหมาย</span>
+        <span><i style="background:#dc2b3e"></i>ไม่บรรลุเป้าหมาย</span>
+      </div>
+      <div style="position:relative; width:100%; height:400px;">
+        <canvas id="barChart" role="img" aria-label="กราฟแท่งแนวนอนแสดงคะแนนของตัวบ่งชี้ทั้ง 10 รายการ ตัวบ่งชี้ 1.3 ได้คะแนน 4.12 และไม่บรรลุเป้าหมาย ตัวบ่งชี้ที่เหลือบรรลุเป้าหมายด้วยคะแนน 4 ถึง 5">คะแนนตัวบ่งชี้: 1.1: 5, 1.2: 4, 1.3: 4.12, 1.4: 4.4, 1.5: 5, 1.6: 5, 1.7: 5, 1.8: 5, 2.11: 5, 2.13: 5</canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>คะแนนแยกตามองค์ประกอบ</h3>
+          <p>ค่าเฉลี่ยคะแนนของแต่ละองค์ประกอบ</p>
+        </div>
+      </div>
+      <div class="comp-list">
+        <div class="comp-item">
+          <div class="comp-top"><span>องค์ประกอบที่ 1 (ตัวบ่งชี้ 1.1–1.8)</span><b>4.69</b></div>
+          <div class="comp-track"><div class="comp-fill" style="width:93.8%"></div></div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-top"><span>องค์ประกอบที่ 2 (ตัวบ่งชี้ 2.11, 2.13)</span><b>5.00</b></div>
+          <div class="comp-track"><div class="comp-fill" style="width:100%"></div></div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-top"><span style="font-weight:500; color:var(--ink-900);">คะแนนรวมทุกองค์ประกอบ</span><b>4.85</b></div>
+          <div class="comp-track"><div class="comp-fill" style="width:97%; background:linear-gradient(90deg,#4f46e5,#db2777);"></div></div>
+        </div>
+      </div>
+      <p class="comp-note">องค์ประกอบที่ 1 มีตัวบ่งชี้ 1.3 ที่ยังไม่บรรลุเป้าหมาย จึงฉุดคะแนนเฉลี่ยขององค์ประกอบให้ต่ำกว่าองค์ประกอบที่ 2</p>
+    </div>
+  </div>
+
+  <div class="insight-section">
+    <div class="insight-section-head">
+      <h3>บทวิเคราะห์สำหรับผู้บริหาร</h3>
+      <p>สรุปประเด็นเชิงกลยุทธ์จากผลการประเมินตนเอง เพื่อประกอบการตัดสินใจของผู้บริหารหน่วยงาน</p>
+    </div>
+    <div class="insight-grid">
+      <div class="insight-card">
+        <div class="insight-head">
+          <span class="insight-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v6c0 5 3.8 8.5 9 9 5.2-.5 9-4 9-9V7z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div>
+            <p class="insight-title">จุดแข็งหลัก</p>
+            <p class="insight-tag" id="excellentCount">7 จาก 10 ตัวบ่งชี้</p>
+          </div>
+        </div>
+        <p class="insight-body">ได้คะแนนเต็ม 5.00 ครอบคลุมทั้งภาวะผู้นำ การบริหารความเสี่ยง การพัฒนาบุคลากร และองค์ประกอบที่ 2 ทั้งหมด สะท้อนความเข้มแข็งเชิงระบบที่ควรรักษามาตรฐานไว้ต่อเนื่อง</p>
+        <ul class="insight-list" id="excellentList"></ul>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head">
+          <span class="insight-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span>
+          <div>
+            <p class="insight-title">ควรเฝ้าระวัง</p>
+            <p class="insight-tag" id="watchCount">2 จาก 10 ตัวบ่งชี้</p>
+          </div>
+        </div>
+        <p class="insight-body">บรรลุเป้าหมายแบบพอดีเกณฑ์ ไม่มี margin สำรอง หากผลดำเนินงานลดลงเพียงเล็กน้อยในปีถัดไปอาจไม่บรรลุเป้าหมาย ควรทบทวนแผนให้มีผลงานเกินเป้าหมายมากขึ้น</p>
+        <ul class="insight-list" id="watchList"></ul>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head">
+          <span class="insight-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg></span>
+          <div>
+            <p class="insight-title">ต้องเร่งแก้ไข</p>
+            <p class="insight-tag" id="criticalCount">1 จาก 10 ตัวบ่งชี้</p>
+          </div>
+        </div>
+        <p class="insight-body">ยังไม่บรรลุเป้าหมาย และมีเอกสารหลักฐานค้างอยู่ ควรเร่งติดตามก่อนปิดรอบประเมิน เพื่อไม่ให้กระทบคะแนนรวมขององค์ประกอบที่ 1</p>
+        <ul class="insight-list" id="criticalList"></ul>
+      </div>
+    </div>
+
+    <div class="recommend-strip">
+      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1v.2h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></svg>ข้อเสนอแนะเชิงกลยุทธ์</h4>
+      <ol>
+        <li><b>เร่งติดตามตัวบ่งชี้ 1.3</b> — ประสานฝ่าย HR ให้ส่งหลักฐานผลการดำเนินงานตามแผนปฏิบัติการประจำปีโดยเร็ว เพื่อยืนยันคะแนนที่แท้จริงก่อนปิดรอบประเมิน</li>
+        <li><b>เพิ่ม margin ให้ตัวบ่งชี้ 1.2 และ 1.4</b> — วางแผนปฏิบัติการปีถัดไปให้มีผลงานเกินเป้าหมายที่ตั้งไว้ ลดความเสี่ยงที่จะไม่บรรลุเป้าหมายจากความผันผวนของข้อมูล</li>
+        <li><b>รักษามาตรฐานองค์ประกอบที่ 2</b> — ถอดบทเรียนแนวปฏิบัติที่ดีจากตัวบ่งชี้ที่ได้คะแนนเต็ม เพื่อขยายผลไปยังตัวบ่งชี้อื่นในองค์ประกอบที่ 1</li>
+        <li><b>ทบทวนเป้าหมายให้ท้าทายขึ้น</b> — ตัวบ่งชี้ที่บรรลุเป้าหมายต่อเนื่องหลายปีควรพิจารณาปรับเป้าหมายให้สูงขึ้นเพื่อสะท้อนศักยภาพที่แท้จริงของหน่วยงาน</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="table-panel">
+    <div class="table-toolbar">
+      <div>
+        <h3 style="font-family:'Kanit',sans-serif; font-size:16px; font-weight:600; margin:0;">รายละเอียดตัวบ่งชี้ทั้งหมด</h3>
+        <p style="font-size:12.5px; color:var(--ink-400); margin:2px 0 0;">ค้นหาหรือกรองเพื่อดูรายละเอียดแต่ละตัวบ่งชี้</p>
+      </div>
+      <div class="filter-group">
+        <div class="filter-field">
+          <label for="filterComponent">องค์ประกอบ</label>
+          <select id="filterComponent">
+            <option value="all">ทั้งหมด</option>
+            <option value="1">องค์ประกอบที่ 1</option>
+            <option value="2">องค์ประกอบที่ 2</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filterType">ชนิดตัวบ่งชี้</label>
+          <select id="filterType">
+            <option value="all">ทั้งหมด</option>
+            <option value="กระบวนการ">กระบวนการ</option>
+            <option value="ผลลัพธ์">ผลลัพธ์</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filterTier">ระดับผลการดำเนินงาน</label>
+          <select id="filterTier">
+            <option value="all">ทั้งหมด</option>
+            <option value="excellent">ดีเยี่ยม</option>
+            <option value="watch">เฝ้าระวัง</option>
+            <option value="critical">ไม่บรรลุ</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="searchInput">ค้นหา</label>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="searchInput" type="text" placeholder="รหัสหรือชื่อตัวบ่งชี้...">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ตัวบ่งชี้</th>
+          <th>รายละเอียด</th>
+          <th>ชนิด</th>
+          <th>เป้าหมาย / ผลดำเนินงาน</th>
+          <th>คะแนน</th>
+          <th>ระดับผลการดำเนินงาน</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <p class="footer">ที่มาข้อมูล: รายงานประเมินตนเอง (SAR) และแผน BSC ปีการศึกษา 2568 &middot; ศูนย์นวัตกรรมและเทคโนโลยีดิจิทัล มหาวิทยาลัยหาดใหญ่</p>
+</div>
+
+<script>
+const rows = [
+  {code:'1.1', name:'การนำองค์กรอย่างมีวิสัยทัศน์', type:'กระบวนการ', component:'1', target:'มีการดำเนินการ 4 ข้อ', result:'มีการดำเนินการ 5 ข้อ', score:5, status:'ok', note:''},
+  {code:'1.2', name:'การบริหารจัดการของหน่วยงานสนับสนุน', type:'ผลลัพธ์', component:'1', target:'มีการดำเนินการ 4 ข้อ', result:'มีการดำเนินการ 4 ข้อ', score:4, status:'ok', note:''},
+  {code:'1.3', name:'ผลการดำเนินงานตามแผนปฏิบัติการประจำปีของหน่วยงาน', type:'ผลลัพธ์', component:'1', target:'ร้อยละ 85', result:'82.35 (คิดเป็น 4.12 คะแนน)', score:4.12, status:'no', note:'รอ HR ส่งหลักฐาน'},
+  {code:'1.4', name:'ระดับความพึงพอใจของผู้รับบริการ', type:'กระบวนการ', component:'1', target:'4.30 คะแนน', result:'4.4 คะแนน', score:4.4, status:'ok', note:''},
+  {code:'1.5', name:'ผลการประยุกต์องค์ความรู้สู่การพัฒนางาน', type:'กระบวนการ', component:'1', target:'ร้อยละ 15', result:'ร้อยละ 41.53', score:5, status:'ok', note:''},
+  {code:'1.6', name:'การบริหารความเสี่ยง (Risk Management)', type:'กระบวนการ', component:'1', target:'มีการดำเนินการ 4 ข้อ', result:'-', score:5, status:'ok', note:''},
+  {code:'1.7', name:'ระบบการพัฒนาบุคลากรสายสนับสนุน', type:'กระบวนการ', component:'1', target:'มีการดำเนินการ 5 ข้อ', result:'มีการดำเนินการ 6-7 ข้อ', score:5, status:'ok', note:''},
+  {code:'1.8', name:'อัตราการลาออกของบุคลากร (Turnover Rate)', type:'กระบวนการ', component:'1', target:'ร้อยละ 6', result:'ร้อยละ 5.26', score:5, status:'ok', note:''},
+  {code:'2.11', name:'การส่งเสริมสมรรถนะและทักษะด้านดิจิทัล', type:'กระบวนการ', component:'2', target:'มีการดำเนินการ 4 ข้อ', result:'-', score:5, status:'ok', note:''},
+  {code:'2.13', name:'หอสมุดเป็นศูนย์กลางการเรียนรู้ที่ทันสมัยของมหาวิทยาลัย', type:'กระบวนการ', component:'2', target:'มีการดำเนินการ 5 ข้อ', result:'-', score:5, status:'ok', note:''}
+];
+
+function tierOf(r){
+  if(r.status === 'no') return 'critical';
+  if(r.score >= 5) return 'excellent';
+  if(r.score >= 4.5) return 'good';
+  return 'watch';
+}
+rows.forEach(r => r.tier = tierOf(r));
+
+const tierMeta = {
+  excellent: {label:'ดีเยี่ยม', cls:'excellent', icon:'<path d="M20 6 9 17l-5-5"/>'},
+  good:      {label:'ดี',       cls:'excellent', icon:'<path d="M20 6 9 17l-5-5"/>'},
+  watch:     {label:'เฝ้าระวัง', cls:'watch', icon:'<path d="M12 9v4"/><path d="M12 17h.01"/>'},
+  critical:  {label:'ไม่บรรลุ',  cls:'critical', icon:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'}
+};
+
+function renderTable(list){
+  const body = document.getElementById('tableBody');
+  if(list.length === 0){
+    body.innerHTML = '<tr class="empty-row"><td colspan="6">ไม่พบตัวบ่งชี้ที่ตรงกับเงื่อนไขที่เลือก</td></tr>';
+    return;
+  }
+  body.innerHTML = list.map(r => {
+    const t = tierMeta[r.tier];
+    return `
+    <tr>
+      <td><span class="code-badge">${r.code}</span></td>
+      <td class="name-cell"><b>${r.name}</b></td>
+      <td class="type-tag">${r.type}</td>
+      <td>
+        <div style="font-size:12.5px; color:var(--ink-600);">เป้าหมาย: ${r.target}</div>
+        <div style="font-size:12.5px;">ผล: ${r.result}</div>
+        ${r.note ? `<div class="note-cell">${r.note}</div>` : ''}
+      </td>
+      <td class="score-cell">${r.score.toFixed(2)}</td>
+      <td><span class="status-badge ${t.cls}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>${t.label}</span></td>
+    </tr>
+  `;
+  }).join('');
+}
+renderTable(rows);
+
+function applyFilters(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const comp = document.getElementById('filterComponent').value;
+  const type = document.getElementById('filterType').value;
+  const tier = document.getElementById('filterTier').value;
+  let list = rows.filter(r =>
+    (comp === 'all' || r.component === comp) &&
+    (type === 'all' || r.type === type) &&
+    (tier === 'all' || r.tier === tier)
+  );
+  if(q){
+    list = list.filter(r => r.code.toLowerCase().includes(q) || r.name.toLowerCase().includes(q));
+  }
+  renderTable(list);
+}
+['filterComponent','filterType','filterTier'].forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+// Insight lists
+const excellentRows = rows.filter(r => r.tier === 'excellent' || r.tier === 'good');
+const watchRows = rows.filter(r => r.tier === 'watch');
+const criticalRows = rows.filter(r => r.tier === 'critical');
+
+document.getElementById('excellentCount').textContent = excellentRows.length + ' จาก ' + rows.length + ' ตัวบ่งชี้';
+document.getElementById('watchCount').textContent = watchRows.length + ' จาก ' + rows.length + ' ตัวบ่งชี้';
+document.getElementById('criticalCount').textContent = criticalRows.length + ' จาก ' + rows.length + ' ตัวบ่งชี้';
+
+function fillList(elId, list){
+  document.getElementById(elId).innerHTML = list.map(r =>
+    `<li><span class="mini-badge">${r.code}</span>${r.name}</li>`
+  ).join('');
+}
+fillList('excellentList', excellentRows);
+fillList('watchList', watchRows);
+fillList('criticalList', criticalRows);
+
+// Score ring (doughnut)
+new Chart(document.getElementById('scoreRing'), {
+  type: 'doughnut',
+  data: {
+    datasets: [{
+      data: [4.85, 0.15],
+      backgroundColor: ['#ffffff', 'rgba(255,255,255,.22)'],
+      borderWidth: 0,
+      cutout: '76%'
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display:false }, tooltip: { enabled:false } }
+  }
+});
+
+// Horizontal bar chart
+const codes = rows.map(r => r.code);
+const names = rows.map(r => r.name);
+const scores = rows.map(r => r.score);
+const colors = rows.map(r => r.status === 'ok' ? '#0d9457' : '#dc2b3e');
+
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: codes,
+    datasets: [{
+      label: 'คะแนนการประเมินตนเอง',
+      data: scores,
+      backgroundColor: colors,
+      borderRadius: 6,
+      barThickness: 20
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: { min:0, max:5, ticks:{ stepSize:1, color:'#9694a8', font:{family:'Sarabun'} }, grid:{ color:'#eeecf7' } },
+      y: { ticks:{ color:'#12101c', font:{family:'Kanit', size:12.5} }, grid:{ display:false } }
+    },
+    plugins: {
+      legend: { display:false },
+      tooltip: {
+        backgroundColor:'#12101c',
+        padding:10,
+        titleFont:{family:'Kanit'},
+        bodyFont:{family:'Sarabun'},
+        callbacks: {
+          title: (items) => names[items[0].dataIndex],
+          label: (item) => 'คะแนน ' + scores[item.dataIndex].toFixed(2) + ' — ' + (rows[item.dataIndex].status === 'ok' ? 'บรรลุเป้าหมาย' : 'ไม่บรรลุเป้าหมาย')
+        }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
